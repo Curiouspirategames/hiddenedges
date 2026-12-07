@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Set your limits, get a hidden edge target, and only the game knows when you're done. A Curious Pirate Games tool.">
+<title>Hidden Edges</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120c18;--bg2:#1a1224;--card:#221830;--card2:#2b1f3c;--line:#3a2b50;--text:#f1e9f7;--muted:#a898b9;--gold:#e3b75a;--gold2:#f5d58f;--red:#d2475f;--green:#4fbf8a;--radius:16px}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.45}
+body{background:radial-gradient(1100px 600px at 50% -220px,#2e1944 0%,var(--bg) 62%) fixed}
+#app{max-width:560px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom))}
+header.top{text-align:center;padding:10px 0 16px}
+.top .icon{font-size:40px}
+h1{font-family:Cinzel,serif;font-weight:800;letter-spacing:.04em;margin:4px 0 2px;font-size:30px;color:var(--gold2)}
+.tag{color:var(--muted);font-size:14px}
+h2{font-family:Cinzel,serif;font-size:19px;margin:0 0 8px;color:var(--gold2);letter-spacing:.03em}
+h3{font-size:15px;margin:16px 0 6px;color:var(--gold)}
+p{margin:6px 0 10px}
+.card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:0 0 14px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.btn{display:block;width:100%;border-radius:12px;padding:14px 16px;font:600 16px Inter,sans-serif;cursor:pointer;background:var(--card2);color:var(--text);border:1px solid var(--line);margin:8px 0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1a08;border:0}
+.btn.red{background:transparent;color:#ff8fa1;border-color:#5a2a38}
+.btn.redfill{background:#7a2236;color:#fff;border:0}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{display:inline-block;width:auto;padding:8px 12px;font-size:14px;margin:4px 6px 4px 0}
+.btn:active{transform:scale(.98)}
+.row{display:flex;gap:10px;align-items:flex-end}
+.row>*{flex:1;min-width:0}
+label.f{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+input[type=number],input[type=text],select,textarea{width:100%;background:#140e1c;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 12px;font:16px Inter,sans-serif}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
+textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:13px;word-break:break-all}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #2a1f38;cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{margin-top:3px;width:18px;height:18px;accent-color:var(--gold);flex:none}
+.check .x{margin-left:auto;background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer;padding:0 4px}
+.check.done span.t{text-decoration:line-through;color:var(--muted)}
+.pill{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:1px}
+.pill.opt{border-color:#6b4f1f;color:var(--gold)}
+.radio{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;margin:8px 0;cursor:pointer}
+.radio.on{border-color:var(--gold);background:#2a1f16}
+.radio input{accent-color:var(--gold);margin-top:3px;flex:none}
+.err{color:#ff8fa1;font-size:14px;margin:6px 0;min-height:1px}
+.big{text-align:center}
+.counter{width:180px;height:180px;margin:10px auto 14px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#3a2752,#1a1124);border:2px solid var(--line);box-shadow:0 0 40px #e3b75a22 inset}
+.counter.hit{border-color:#2f6b47;box-shadow:0 0 40px #4fbf8a33 inset}
+.counter .n{font:800 58px Cinzel,serif;color:var(--gold2);line-height:1}
+.counter .of{color:var(--muted);font-size:14px;margin-top:6px;padding:0 14px}
+.edgebtn{font-size:21px;padding:22px}
+.banner{border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:14px;text-align:left}
+.banner.warn{background:#3a1622;border:1px solid #6b2638}
+.banner.twist{background:#2b2312;border:1px solid #6b5420}
+.banner.ok{background:#12301f;border:1px solid #23583a}
+.banner.info{background:#1d1a33;border:1px solid #3b3566}
+.rounds{display:flex;flex-wrap:wrap;gap:6px}
+.rd{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;background:#140e1c;border:1px solid var(--line);color:var(--muted)}
+.rd.ok{background:#173523;border-color:#2f6b47;color:#bff0d4}
+.rd.miss{background:#3a1622;border-color:#6b2638;color:#ffc0cb}
+.rd.cur{border-color:var(--gold);color:var(--gold2);border-width:2px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid #2a1f38;text-align:center}
+th{color:var(--muted);font-weight:500}
+td:first-child,th:first-child{text-align:left}
+tr.tot td{font-weight:700;border-bottom:0;color:var(--gold2)}
+.share{white-space:pre-wrap;background:#140e1c;border:1px dashed var(--line);border-radius:10px;padding:12px;font-size:14px;margin:8px 0;word-break:break-word}
+.forfeit{background:#2b2312;border:1px solid #6b5420;border-radius:10px;padding:12px;margin:8px 0;font-weight:600}
+.modal-bg{position:fixed;inset:0;background:#07040bd9;display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{max-width:480px;width:100%;max-height:90vh;overflow:auto;margin:0}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--gold);color:#2a1a08;padding:10px 18px;border-radius:999px;font-weight:600;z-index:60;box-shadow:0 6px 20px #0008;pointer-events:none}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px;border-bottom:1px solid #2a1f38}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--muted);flex:none}
+.kv span:last-child{text-align:right}
+.burst{font-size:54px;text-align:center;line-height:1.2}
+.cat{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 0 2px}
+.listitem{padding:10px 0;border-bottom:1px solid #2a1f38}
+.listitem:last-child{border-bottom:0}
+.steps{display:flex;justify-content:center;gap:7px;margin:0 0 6px}
+.steps .dot{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.steps .dot.done{background:#7a6233}
+.steps .dot.on{background:var(--gold2);transform:scale(1.25)}
+.navrow{display:flex;gap:10px;position:sticky;bottom:0;padding:10px 0 calc(6px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,var(--bg) 30%)}
+.navrow .btn{margin:0}
+.navrow .btn.ghost{flex:0 0 32%}
+.linkbtn{display:block;margin:18px auto 0;background:none;border:0;color:var(--muted);font:13px Inter,sans-serif;text-decoration:underline;cursor:pointer}
+.btn.moon{background:#1d1a33;border-color:#3b3566}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pop{opacity:0;animation:pop .45s ease forwards}
+.owe{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #2a1f38}
+.owe:last-child{border-bottom:0}
+.owe .num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#2a1a08;font-weight:700;display:flex;align-items:center;justify-content:center}
+.owe .body{flex:1;min-width:0}
+.legend{font-size:12px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<script>
+'use strict';
+/* =========================================================
+   Hidden Edges v6 · Curious Pirate Games
+   Same storage key as v1. Saved data is only ever merged with
+   defaults, so updating the file never wipes a running game.
+   ========================================================= */
+const KEY = 'hiddenEdges.v1';
+const XK = 'curious-pirate-hidden-edges';
+const UNDO_WINDOW = 60000;      // ms in which logged edges can be undone
+const DOUBLE_TAP_GUARD = 400;   // ms: ignores an accidental instant double tap only
+const WARN_BEFORE = 2 * 3600e3;
+
+const DEFAULT_FORFEITS = [
+  {id:'e2', cat:'Edging', text:'For your next 10 edges, you must wait at least 5 minutes between each edge.'},
+  {id:'e3', cat:'Edging', text:'Do your next 10 edges with your non-dominant hand.'},
+  {id:'e5', cat:'Edging', text:'Do your next 10 edges whilst causing yourself some kind of pain: clamps, spanks, etc.'},
+  {id:'p11', cat:'Physical', text:'Roll for spanks in the torture chamber.'},
+  {id:'p14', cat:'Physical', text:'Finish your next shower with 30 seconds of cold water. Count the time out loud.'},
+  {id:'s16', cat:'Server & social', text:'Post your "I fell short" card in chat and request a forfeit.'},
+  {id:'s17', cat:'Server & social', text:'Write "I will not miss my edges" 30 times and post a photo.'},
+  {id:'s19', cat:'Server & social', text:'Change your Discord nickname to one the server picks, for 24 hours.'},
+  {id:'s20', cat:'Server & social', text:'After every edge you do tomorrow, post in the denial den to say you have completed it.'},
+  {id:'k24', cat:'Skin Game', text:'Post ten spicy poofs.'},
+  {id:'k25', cat:'Skin Game', text:'Ask the server for a skin fail.'},
+  {id:'k26', cat:'Skin Game', text:'For the next 24 hours in the server, you can\'t fix typos as you type. Wrong letter? It stays.'},
+  {id:'k27', cat:'Skin Game', text:'Post a skin with "I didn\'t complete my edges" written on your body or on a piece of paper you hold up.'},
+  {id:'o28', cat:'Opt-in only', text:'Add one day to your total denial period.', optin:true},
+  {id:'o33', cat:'Opt-in only', text:'Your keyholder picks your forfeit.', optin:true, kh:true},
+];
+const KH_PICK = DEFAULT_FORFEITS.find(f => f.id === 'o33').text;
+
+/* ---------------- storage ---------------- */
+function defaults(){ return {v:2, name:'', forfeitPrefs:{}, customForfeits:[], lastDraft:null, lastKhDraft:null, game:null, kh:[], archive:[]}; }
+function load(){
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch(e) {}
+  if (!raw) return defaults();
+  try {
+    const s = Object.assign(defaults(), JSON.parse(raw));
+    if (s.game){ // upgrade games saved by older versions
+      if (!s.game.log){ // v1 stored the first reset, v2 stores the end of the first target
+        s.game.log = [];
+        const d = new Date(s.game.firstBoundary); d.setDate(d.getDate() + s.game.cfg.N - 1); s.game.firstBoundary = d.getTime();
+      }
+      s.game.notices = s.game.notices || [];
+      s.game.closed = s.game.closed || [];
+      s.game.seenSilent = s.game.seenSilent || [];
+      s.game.seenTwist = s.game.seenTwist || [];
+      if (s.game.cfg && s.game.cfg.pausesAllowed === undefined) s.game.cfg.pausesAllowed = 99;
+    }
+    return s;
+  } catch(e){
+    try { localStorage.setItem(KEY + '.backup.' + Date.now(), raw); } catch(_) {}
+    return defaults();
+  }
+}
+let S = load();
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast('Could not save on this device'); } }
+
+/* ---------------- helpers ---------------- */
+const $ = id => document.getElementById(id);
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function rint(a, b){ const r = new Uint32Array(1); crypto.getRandomValues(r); return a + Math.floor(r[0] / 4294967296 * (b - a + 1)); }
+function pick(arr){ return arr.length ? arr[rint(0, arr.length - 1)] : 'No forfeits were ticked, so you got lucky this time.'; }
+function rid(){ return Math.random().toString(36).slice(2, 7) + Date.now().toString(36).slice(-4); }
+function sum(a){ return a.reduce((x, y) => x + y, 0); }
+function plural(n, w){ return n + ' ' + w + (n === 1 ? '' : 's'); }
+function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+function toast(m){ document.querySelectorAll('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 1500); }
+function copyText(text){
+  const fallback = () => {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try { document.execCommand('copy'); toast('Copied!'); } catch(e){ toast('Copy failed, select it manually'); }
+    ta.remove();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast('Copied!')).catch(fallback);
+  else fallback();
+}
+function copyEl(id){ const el = $(id); copyText(el.tagName === 'TEXTAREA' ? el.value : el.textContent); }
+function hourLabel(h){ return String(h).padStart(2, '0') + ':00'; }
+function fmtDate(ms){ return new Date(ms).toLocaleString('en-GB', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}); }
+function fmtLeft(ms){
+  if (ms <= 0) return '0:00:00';
+  const d = Math.floor(ms / 864e5);
+  if (d >= 2) return d + 'd ' + Math.floor(ms % 864e5 / 3600e3) + 'h';
+  const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3), s = Math.floor(ms % 60e3 / 1000);
+  return h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+function fmtHours(ms){ const h = Math.round(ms / 3600e3); return h < 1 ? 'under an hour' : plural(h, 'hour'); }
+function card(lines){ const bar = '━━━━━━━━━━━━━━━━━━━━'; return [bar, ...lines.filter(Boolean), bar].join('\n'); }
+
+/* Light obfuscation so targets can't be read at a glance in storage or codes */
+function enc(obj){
+  const b = new TextEncoder().encode(JSON.stringify(obj)), k = new TextEncoder().encode(XK);
+  let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i] ^ k[i % k.length]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function dec(str){
+  try {
+    str = str.replace(/-/g, '+').replace(/_/g, '/'); while (str.length % 4) str += '=';
+    const s = atob(str), k = new TextEncoder().encode(XK), b = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) ^ k[i % k.length];
+    return JSON.parse(new TextDecoder().decode(b));
+  } catch(e){ return null; }
+}
+function packForfeits(list){ return list.map(t => { const d = DEFAULT_FORFEITS.find(x => x.text === t); return d ? d.id : '~' + t; }); }
+function unpackForfeits(list){ return (list || []).map(s => s.startsWith('~') ? s.slice(1) : (DEFAULT_FORFEITS.find(x => x.id === s) || {text:s}).text); }
+
+/* ---------------- words for targets ---------------- */
+function unitOf(c){ return c.R === 1 ? 'game' : c.N === 1 ? 'day' : c.N === 7 ? 'week' : 'target'; }
+function tLabel(c, i){ return c.R === 1 ? 'The big target' : cap(unitOf(c)) + ' ' + (i + 1) + ' of ' + c.R; }
+function tShort(c, i){ return c.R === 1 ? 'Big target' : cap(unitOf(c)) + ' ' + (i + 1); }
+
+/* ---------------- game maths ---------------- */
+function roll(c){
+  let t;
+  if (c.overall){
+    const lo = Math.max(c.oMin, c.R * c.rMin), hi = Math.min(c.oMax, c.R * c.rMax);
+    const total = rint(lo, hi);
+    t = Array(c.R).fill(c.rMin);
+    const w = t.map(() => rint(1, 100));
+    let rem = total - c.R * c.rMin;
+    while (rem > 0){
+      const open = t.map((v, i) => v < c.rMax ? i : -1).filter(i => i >= 0);
+      let r = rint(1, sum(open.map(i => w[i]))), chosen = open[0];
+      for (const i of open){ r -= w[i]; if (r <= 0){ chosen = i; break; } }
+      t[chosen]++; rem--;
+    }
+  } else {
+    t = Array.from({length:c.R}, () => rint(c.rMin, c.rMax));
+  }
+  const tw = Array(c.R).fill(null);
+  if (c.twists){
+    for (let i = 0; i < c.R; i++){
+      if (rint(1, 100) > 20) continue;
+      if (rint(0, 1)){
+        const room = Math.min(2, c.rMax - t[i], c.overall ? c.oMax - sum(t) : 2);
+        if (room > 0){ t[i] += room; tw[i] = {type:'cruel', amt:room}; }
+      } else if (t[i] > 1){ t[i]--; tw[i] = {type:'mercy', amt:1}; }
+    }
+  }
+  const sl = Array(c.R).fill(false);
+  if (silentOn(c)){
+    if (c.R === 1) sl[0] = true;
+    else { // between 1 and half of the targets, picked at random (never the first one)
+      const k = rint(1, Math.floor(c.R / 2)), idx = [...Array(c.R).keys()].slice(1);
+      for (let j = idx.length - 1; j > 0; j--){ const r = rint(0, j); [idx[j], idx[r]] = [idx[r], idx[j]]; }
+      idx.slice(0, k).forEach(i => sl[i] = true);
+    }
+  }
+  return {targets:t, twists:tw, silent:sl};
+}
+function nextReset(now, h){ const d = new Date(now); d.setHours(h, 0, 0, 0); if (d.getTime() <= now) d.setDate(d.getDate() + 1); return d.getTime(); }
+function lastReset(now, h){ const d = new Date(now); d.setHours(h, 0, 0, 0); if (d.getTime() > now) d.setDate(d.getDate() - 1); return d.getTime(); }
+function addDays(ms, n){ const d = new Date(ms); d.setDate(d.getDate() + n); return d.getTime(); }
+function startTimes(cfg, mode, now){
+  const nr = nextReset(now, cfg.resetHour);
+  return mode === 'reset' ? {startAt:nr, firstBoundary:addDays(nr, cfg.N)} : {startAt:now, firstBoundary:addDays(nr, cfg.N - 1)};
+}
+function roundEnd(g, i){
+  const extra = g.pauses.filter(p => p <= i).length;
+  return addDays(g.firstBoundary, i * g.cfg.N + extra);
+}
+function secret(g){ const s = dec(g.sec) || {targets:[], twists:[]}; s.silent = s.silent || []; return s; }
+/* Has the player been told this target is hit? On silent targets that only happens once they submit or time runs out. */
+function shownHit(g, i, sec){
+  sec = sec || secret(g);
+  const met = g.done[i] >= sec.targets[i];
+  return met && (!sec.silent[i] || !!g.closed[i] || i < g.processed);
+}
+function when(c){ return c.R === 1 ? 'this game' : {day:'today', week:'this week'}[unitOf(c)] || 'this target'; }
+function silentWord(c){ return c.R === 1 ? 'target' : unitOf(c); }
+function silentOn(c){ return c.silent === true || c.silent === 'some' || c.silent === 'all'; }
+function started(g){ return Date.now() >= g.startAt; }
+function newGame({id, mode, name, cfg, targets, twists, silent, start}){
+  const t = startTimes(cfg, start, Date.now());
+  return {id, mode, name, cfg, startAt:t.startAt, firstBoundary:t.firstBoundary, pauses:[],
+    sec:enc({targets, twists, silent:silent || []}), done:Array(cfg.R).fill(0), hitAt:Array(cfg.R).fill(null), processed:0, log:[],
+    forfeitLog:[], notices:[], hintsLeft:cfg.hints, hintLog:[], seenTwist:[], seenSilent:[], closed:[],
+    finished:false, abandoned:false, owedPaid:0};
+}
+function finishGame(g){ g.finished = true; g.finishedAt = Date.now(); }
+function process(){
+  const g = S.game; if (!g || g.finished) return false;
+  const now = Date.now(), sec = secret(g), {targets} = sec; let ch = false;
+  while (g.processed < g.cfg.R && now >= roundEnd(g, g.processed)){
+    const i = g.processed;
+    if (g.done[i] < targets[i] && !g.closed[i]){
+      const f = pick(g.cfg.forfeits);
+      g.forfeitLog.push({round:i, text:f, done:false});
+      g.notices.push({type:'short', round:i, text:f});
+    } else if (sec.silent[i] && !g.closed[i]){
+      g.notices.push({type:'silentok', round:i}); // silent target never submitted, but enough was done
+    }
+    g.processed++; ch = true;
+  }
+  if (g.processed >= g.cfg.R){ finishGame(g); ch = true; }
+  else if (started(g) && g.processed === g.cfg.R - 1 && targets[g.processed] === 0 && !sec.silent[g.processed]){ // final target is a rest day
+    g.processed = g.cfg.R; finishGame(g); ch = true;
+  }
+  if (ch) save();
+  return ch;
+}
+function todayCount(g){ const from = Math.max(lastReset(Date.now(), g.cfg.resetHour), g.startAt); return g.log.filter(e => e.t >= from).length; }
+function streak(g, targets){
+  let n = 0, i = g.processed;
+  if (i < g.cfg.R && shownHit(g, i) && targets[i] > 0) n++;
+  for (let r = Math.min(i, g.cfg.R) - 1; r >= 0; r--){ if (g.done[r] >= targets[r]) n++; else break; }
+  return n;
+}
+function missedTotal(g, targets){ return sum(targets.map((t, i) => Math.max(0, t - g.done[i]))); }
+function canUndo(g){
+  const last = g.log[g.log.length - 1];
+  return !!(last && !g.finished && last.r === g.processed && !g.closed[last.r] && Date.now() - last.t < UNDO_WINDOW);
+}
+function finalText(cfg, missed, who){
+  const they = who === 'they';
+  if (!missed) return 'Clean sweep: no missed edges, so no consequence. 🏆';
+  switch (cfg.finalType){
+    case 'finish': return `Finish ${plural(missed, 'missed edge')} in ${they ? 'their' : 'your'} own time before ${they ? "they're" : "you're"} allowed to orgasm (or before ${they ? 'their' : 'your'} next permitted release).`;
+    case 'spanks': return `${missed * cfg.spankRate} spanks (${cfg.spankRate} per missed edge).`;
+    case 'skins': { const n = Math.ceil(missed / cfg.skinRate); return `${plural(n, 'skin')} (1 for every ${plural(cfg.skinRate, 'missed edge')}).`; }
+    case 'custom': return `${cfg.finalCustom} (missed edges: ${missed})`;
+  }
+  return '';
+}
+function finalShort(cfg, missed){
+  if (!missed) return 'None! Clean sweep 🏆';
+  switch (cfg.finalType){
+    case 'finish': return plural(missed, 'edge') + ' owed before orgasm';
+    case 'spanks': return (missed * cfg.spankRate) + ' spanks';
+    case 'skins': return plural(Math.ceil(missed / cfg.skinRate), 'skin');
+    case 'custom': return cfg.finalCustom + ' (' + missed + ' missed)';
+  }
+  return '';
+}
+function finalLabel(c){
+  return {finish:'Finish them before orgasm', spanks:`${c.spankRate} spanks per missed edge`, skins:`1 skin for every ${plural(c.skinRate, 'missed edge')}`, custom:c.finalCustom}[c.finalType];
+}
+
+/* ---------------- share cards ---------------- */
+function countsLine(g, i){
+  const total = sum(g.done), c = g.cfg;
+  if (c.R === 1) return `Edges today: ${todayCount(g)} · Game total: ${total}`;
+  if (c.N === 1) return `Edges today: ${g.done[i]} · Game total: ${total}`;
+  return `Edges today: ${todayCount(g)} · This ${unitOf(c)}: ${g.done[i]} · Game total: ${total}`;
+}
+function hitCard(g, i){
+  const {targets} = secret(g), s = streak(g, targets), c = g.cfg, last = i + 1 >= c.R;
+  return card([`🗝️ HIDDEN EDGES`, `${g.name} · ${tLabel(c, i)}`,
+    targets[i] === 0 ? `🛌 Surprise rest ${unitOf(c)}! No edges needed.` : `✅ Target hit!`,
+    countsLine(g, i), s > 1 ? `🔥 Streak: ${s}` : '',
+    last ? `That was the final target!` : `Still no idea what the next one holds.`]);
+}
+function shortCard(g, i, text, early){
+  const c = g.cfg, u = unitOf(c), sil = !!secret(g).silent[i];
+  return card([`🗝️ HIDDEN EDGES`, `${g.name} · ${tLabel(c, i)}${sil ? ' 🤫' : ''}`, early ? (sil ? `🤫 Trusted my gut and submitted… ❌ fell short.` : `🌙 Called it… ❌ fell short.`) : `❌ Fell short.`,
+    c.R === 1 ? `Edges done: ${g.done[i]}` : `Edges that ${u}: ${g.done[i]} · Game total: ${sum(g.done)}`,
+    `How short? Only the game knows.`, `Forfeit: ${text}`]);
+}
+function silentCard(g, i, early){
+  const {targets} = secret(g), s = streak(g, targets), c = g.cfg;
+  return card([`🗝️ HIDDEN EDGES`, `${g.name} · ${tLabel(c, i)} 🤫`, early ? `🤫 Trusted my gut and submitted… ✅ made it!` : `🤫 Silent ${silentWord(c)}… ✅ made it!`,
+    c.R === 1 ? `Edges done: ${g.done[i]}` : `Edges that ${unitOf(c)}: ${g.done[i]} · Game total: ${sum(g.done)}`,
+    s > 1 ? `🔥 Streak: ${s}` : '', `Did I go over? Only the game knows.`]);
+}
+function progressCard(g){
+  const sec = secret(g), {targets} = sec, i = g.processed, c = g.cfg, hit = shownHit(g, i, sec), s = streak(g, targets);
+  const silentOpen = sec.silent[i] && !g.closed[i];
+  const hitSoFar = targets.filter((t, r) => (r < i || (r === i && hit)) && g.done[r] >= t).length;
+  return card([`🗝️ HIDDEN EDGES · CHECK-IN`, `${g.name} · ${tLabel(c, i)}`,
+    hit ? (sec.silent[i] ? `🤫 Silent ${silentWord(c)}: submitted and made it ✅` : `✅ Done for this ${unitOf(c)}`) : g.closed[i] ? `🌙 Called it… fell short` : silentOpen ? `🤫 Silent ${silentWord(c)}… going on gut feel` : `⏳ Still going… target unknown`,
+    countsLine(g, i), c.R > 1 && i + (hit ? 1 : 0) > 0 ? `Targets hit: ${hitSoFar} of ${i + (hit ? 1 : 0)} so far` : '', s > 1 ? `🔥 Streak: ${s}` : '']);
+}
+
+/* ---------------- navigation & modals ---------------- */
+let screen = 'home', D = null, khView = null, lastCode = '', lastSig = '', pendingImport = null, pendingOk = null, lastTap = 0;
+function go(s){ screen = s; closeModal(); render(); window.scrollTo(0, 0); }
+function modal(html){ $('modal').innerHTML = `<div class="modal-bg"><div class="card modal">${html}</div></div>`; }
+function closeModal(){ $('modal').innerHTML = ''; }
+/* In-app confirm (browser confirm() is blocked in some previews and in-app browsers) */
+function ask(title, text, okLabel, fn, danger){
+  pendingOk = fn;
+  modal(`<h2>${title}</h2><p>${text}</p>
+    <button class="btn ${danger ? 'redfill' : 'gold'}" onclick="okAsk()">${okLabel}</button>
+    <button class="btn ghost" onclick="pendingOk=null;closeModal();render()">Cancel</button>`);
+}
+function okAsk(){ const f = pendingOk; pendingOk = null; closeModal(); if (f) f(); }
+
+function render(){
+  if (S.game && screen === 'home') screen = 'play';
+  if (!S.game && screen === 'play') screen = 'home';
+  const views = {home:vHome, setup:vSetup, play:vPlay, kh:vKH, khcode:vKHCode, khview:vKHView, import:vImport, importReady:vImportReady};
+  $('app').innerHTML =
+    `<header class="top"><div class="icon">🗝️</div><h1>Hidden Edges</h1><div class="tag">Only the game knows when you're done</div></header>` +
+    (views[screen] || vHome)() +
+    `<footer>Hidden Edges · Curious Pirate Games · progress saves on this device</footer>`;
+  if (screen === 'setup') upd();
+  if (screen === 'play'){ lastSig = sig(); setTimeout(nextPopup, 60); }
+}
+
+/* ---------------- home ---------------- */
+function vHome(){
+  return `<div class="card"><h2>How it works</h2>
+  <p>1. Choose the fewest and the most edges you're willing to do.</p>
+  <p>2. The game secretly picks a number in between. It never tells you what it is.</p>
+  <p>3. Tap the button every time you edge. When you hit the secret number, the game tells you you're done.</p>
+  <p class="muted small">Run out of time before you get there and you get a forfeit. Everything you missed is revealed at the end.</p>
+  <button class="btn gold" onclick="startSetup(false)">Start a new game</button>
+  <button class="btn" onclick="go('import')">I have a code from my keyholder</button>
+  <button class="btn ghost" onclick="go('kh')">🔑 I'm a keyholder: set up a game for someone</button></div>` + archiveHtml();
+}
+function archiveHtml(){
+  if (!S.archive.length) return '';
+  return `<div class="card"><h2>Past games</h2>${S.archive.slice(-6).reverse().map(a => `<div class="listitem"><b>${esc(a.name)}</b> · ${new Date(a.endedAt).toLocaleDateString('en-GB')}${a.abandoned ? ' · 🏳️ abandoned' : ''}<div class="muted small">Targets hit ${a.hit}/${a.R} · secret total ${a.total} · done ${a.logged} · missed ${a.missed}</div></div>`).join('')}</div>`;
+}
+
+/* ---------------- setup wizard ---------------- */
+const STEPS = ['The game', 'Your limits', 'Missing a target', 'At the end', 'Extras', 'Ready?'];
+const DRAFT_KEYS = ['freq','fewN','len','rMin','rMax','overall','oMin','oMax','resetHour','hints','twists','silent','pausesAllowed','hideRange','finalType','spankRate','skinRate','finalCustom'];
+function startSetup(forKH){
+  const sel = {};
+  DEFAULT_FORFEITS.forEach(f => sel[f.id] = (f.id in S.forfeitPrefs) ? S.forfeitPrefs[f.id] : !f.optin);
+  D = {forKH, step:0, name: forKH ? '' : S.name, freq:'day', fewN:2, len:7, rMin:2, rMax:6, overall:false, oMin:15, oMax:30,
+       resetHour:4, hints:2, twists:true, silent:false, pausesAllowed:1, hideRange:false, finalType:'finish', spankRate:5, skinRate:2, finalCustom:'',
+       sel, custom:S.customForfeits.map(c => ({...c})), start:null};
+  const last = forKH ? S.lastKhDraft : S.lastDraft;
+  if (last) DRAFT_KEYS.forEach(k => { if (last[k] !== undefined) D[k] = last[k]; });
+  D.silent = silentOn(D);
+  go('setup');
+}
+function dims(d){
+  if (d.freq === 'day') return {N:1, R:d.len};
+  if (d.freq === 'week') return {N:7, R:d.len};
+  if (d.freq === 'few') return {N:d.fewN, R:d.len};
+  return {N:d.len, R:1};
+}
+function per(d){ return {day:'a day', week:'a week', few:'per target', one:'in total'}[d.freq]; }
+function each(d){ const {N} = dims(d); return {day:'Each day', week:'Each week', few:`Each ${N}-day target`, one:'For the whole game'}[d.freq]; }
+function setFreq(k){ D.freq = k; D.len = {day:7, week:4, few:7, one:7}[k]; if (k === 'few') D.fewN = D.fewN || 2; D.overall = false; render(); }
+function setN(k, v){ D[k] = v === '' ? '' : Math.floor(Number(v)); upd(); }
+function numIn(k, label, min, max){ return `<div><label class="f">${label}</label><input type="number" inputmode="numeric" min="${min}" max="${max}" value="${esc(D[k])}" oninput="setN('${k}',this.value)"></div>`; }
+function stepBack(){ if (D.step === 0) go(D.forKH ? 'kh' : 'home'); else { D.step--; render(); window.scrollTo(0, 0); } }
+function stepNext(){ const e = validateStep(D.step); if (e){ $('err').textContent = e; return; } D.step++; render(); window.scrollTo(0, 0); }
+function vSetup(){
+  const d = D, st = d.step;
+  return `<div class="steps">${STEPS.map((s, i) => `<span class="dot ${i < st ? 'done' : ''} ${i === st ? 'on' : ''}"></span>`).join('')}</div>
+    <div class="muted small" style="text-align:center;margin-bottom:12px">${d.forKH ? '🔑 Keyholder setup · ' : ''}Step ${st + 1} of ${STEPS.length}: ${STEPS[st]}</div>
+    ${[stBasics, stLimits, stForfeits, stFinal, stExtras, stReady][st]()}
+    <div id="err" class="err"></div>
+    <div class="navrow"><button class="btn ghost" onclick="stepBack()">Back</button>${st < STEPS.length - 1 ? `<button class="btn gold" onclick="stepNext()">Next</button>` : `<button class="btn gold" onclick="submitSetup()">${d.forKH ? '🎲 Roll & make code' : '🔒 Lock in & start'}</button>`}</div>`;
+}
+function stBasics(){
+  const d = D, they = d.forKH;
+  const fq = [['day','📅','Every day','A new secret target each day.'],['week','🗓️','Every week','One secret target to hit each week.'],
+              ['few','🔁','Every few days','You choose how many days each target lasts.'],['one','🎯','One big target','A single secret target for the whole game.']];
+  let len = '';
+  if (d.freq === 'day') len = numIn('len', 'How many days?', 1, 60);
+  if (d.freq === 'week') len = numIn('len', 'How many weeks?', 1, 12);
+  if (d.freq === 'few') len = `<div class="row">${numIn('fewN', 'Days per target', 2, 14)}${numIn('len', 'How many targets?', 1, 30)}</div>`;
+  if (d.freq === 'one') len = numIn('len', 'How many days?', 1, 60);
+  return `<div class="card"><h2>${they ? 'Who is playing?' : 'Your name'}</h2>
+    <p class="muted small">${they ? "Their name goes on their share cards." : 'This goes on your share cards for Discord.'}</p>
+    <input type="text" value="${esc(d.name)}" oninput="D.name=this.value" placeholder="${they ? "Player's name" : 'Name or nickname'}"></div>
+  <div class="card"><h2>How often is there a new target?</h2>
+    <p class="muted small">A target is a secret number of edges. ${they ? 'They' : 'You'} keep going until the game says ${they ? "they're" : "you're"} done.</p>
+    ${fq.map(([k, ic, t, s]) => `<label class="radio ${d.freq === k ? 'on' : ''}"><input type="radio" name="fq" ${d.freq === k ? 'checked' : ''} onchange="setFreq('${k}')"><span><b>${ic} ${t}</b><br><span class="muted small">${s}</span></span></label>`).join('')}
+  </div>
+  <div class="card"><h2>How long is the game?</h2>${len}<p class="small" id="sum" style="margin-top:12px"></p></div>`;
+}
+function stLimits(){
+  const d = D, {R} = dims(d), you = d.forKH ? 'They' : 'You';
+  return `<div class="card"><h2>${d.forKH ? 'Their' : 'Your'} limits</h2>
+    <p>${each(d)}, the game secretly picks a number between these two. ${you}'ll never have to do more than the most.</p>
+    <div class="row">${numIn('rMin', `Fewest edges ${per(d)}`, 0, 999)}${numIn('rMax', `Most edges ${per(d)}`, 1, 999)}</div>
+    ${R > 1 ? `<p class="muted small">Tip: set the fewest to 0 to allow surprise 🛌 rest ${d.freq === 'week' ? 'weeks' : 'days'}.</p>` : ''}
+    <p class="small" id="sum"></p></div>
+  ${R > 1 ? `<div class="card"><label class="check" style="border:0;padding:0"><input type="checkbox" ${d.overall ? 'checked' : ''} onchange="toggleOverall(this.checked)"><span><b>Also limit the whole game</b> <span class="pill">Optional</span><br><span class="muted small">For example: up to 10 ${per(d)}, but no more than 40 in total.</span></span></label>
+    ${d.overall ? `<div class="row">${numIn('oMin', 'Fewest in total', 0, 9999)}${numIn('oMax', 'Most in total', 1, 9999)}</div><p class="muted small" id="ohint"></p>` : ''}</div>` : ''}`;
+}
+function toggleOverall(on){
+  D.overall = on;
+  if (on){ const {R} = dims(D); D.oMin = R * D.rMin; D.oMax = Math.max(D.oMin, Math.round(R * (D.rMin + D.rMax) / 2)); }
+  render();
+}
+function stForfeits(){
+  const d = D, groups = {};
+  DEFAULT_FORFEITS.filter(f => !f.kh || d.forKH).forEach(f => (groups[f.cat] = groups[f.cat] || []).push(f));
+  return `<div class="card"><h2>If ${d.forKH ? 'they miss' : 'you miss'} a target</h2>
+    <p>When time runs out and ${d.forKH ? "they haven't" : "you haven't"} hit the secret number, one of these forfeits is picked at random.</p>
+    <p class="muted small">Untick anything that doesn't suit ${d.forKH ? 'them' : 'you'}. <span class="pill opt">Opt-in</span> ones start unticked. You can add your own at the bottom.</p>
+    ${Object.entries(groups).map(([cat, fs]) => `<div class="cat">${esc(cat)}</div>${fs.map(f => `<label class="check"><input type="checkbox" ${d.sel[f.id] ? 'checked' : ''} onchange="D.sel['${f.id}']=this.checked"><span class="t">${esc(f.text)}${f.optin ? '<span class="pill opt">Opt-in</span>' : ''}</span></label>`).join('')}`).join('')}
+    <div class="cat">${d.forKH ? 'Added by you' : 'Your own'}</div>
+    ${d.custom.length ? d.custom.map((c, i) => `<label class="check"><input type="checkbox" ${c.on ? 'checked' : ''} onchange="D.custom[${i}].on=this.checked"><span class="t">${esc(c.text)}</span><button class="x" title="Remove" onclick="event.preventDefault();D.custom.splice(${i},1);render()">×</button></label>`).join('') : '<p class="muted small">None yet.</p>'}
+    <div class="row" style="margin-top:8px"><input type="text" id="newF" placeholder="Write a forfeit…" onkeydown="if(event.key==='Enter')addF()"><button class="btn sm gold" style="flex:none;margin:0" onclick="addF()">Add</button></div>
+  </div>`;
+}
+function addF(){ const el = $('newF'), t = el.value.trim(); if (!t) return; D.custom.push({id:'c' + rid(), text:t, on:true}); render(); }
+function stFinal(){
+  const d = D, you = d.forKH ? 'they' : 'you', your = d.forKH ? 'their' : 'your';
+  const opts = [
+    ['finish', '⏳ Finish them before orgasm', `${cap(you)} do the missed edges in ${your} own time before ${you}'re allowed to orgasm (or before ${your} next permitted release). The game keeps count.`],
+    ['spanks', '🖐️ Turn them into spanks', 'Each missed edge becomes spanks.'],
+    ['skins', '📸 Turn them into skins', 'Missed edges become skins to post.'],
+    ['custom', '✍️ Something else', 'Write your own consequence.']
+  ];
+  return `<div class="card"><h2>Missed edges at the end</h2>
+    <p>When the game ends, it reveals every secret number and exactly how many edges ${you} missed in total. What happens to them?</p>
+    ${opts.map(([k, l, s]) => `<label class="radio ${d.finalType === k ? 'on' : ''}"><input type="radio" name="ft" ${d.finalType === k ? 'checked' : ''} onchange="D.finalType='${k}';render()"><span style="flex:1"><b>${l}</b><br><span class="muted small">${s}</span>
+      ${d.finalType === k && k === 'spanks' ? `<label class="f">Spanks per missed edge</label><input type="number" inputmode="numeric" min="1" value="${esc(d.spankRate)}" oninput="setN('spankRate',this.value)">` : ''}
+      ${d.finalType === k && k === 'skins' ? `<label class="f">1 skin for every … missed edges</label><input type="number" inputmode="numeric" min="1" value="${esc(d.skinRate)}" oninput="setN('skinRate',this.value)">` : ''}
+      ${d.finalType === k && k === 'custom' ? `<label class="f">Consequence</label><input type="text" value="${esc(d.finalCustom)}" oninput="D.finalCustom=this.value" placeholder="e.g. 1 day of denial per missed edge">` : ''}
+    </span></label>`).join('')}
+    <p class="muted small">This is on top of the forfeit for each missed target.</p></div>`;
+}
+function stExtras(){
+  const d = D, sel = (k, arr, lab) => `<select onchange="D.${k}=+this.value">${arr.map(n => `<option value="${n}" ${n == d[k] ? 'selected' : ''}>${lab ? lab(n) : n}</option>`).join('')}</select>`;
+  return `<div class="card"><h2>Extras</h2><p class="muted small">These all have sensible settings already. Change them or just tap Next.</p>
+    <label class="f">🕓 When does a new day start?</label>${sel('resetHour', Array.from({length:24}, (_, h) => h), hourLabel)}
+    <p class="muted small">Targets end and the next one starts at this time. Pick a time ${d.forKH ? "they're" : "you're"} usually asleep, so late-night edges still count for that day.</p>
+    <label class="f">💡 Hints</label>${sel('hints', [0,1,2,3,4,5])}
+    <p class="muted small">Each hint answers one yes/no question, like "Am I past halfway?"</p>
+    <label class="f">⏸️ Pauses</label>${sel('pausesAllowed', [0,1,2,3,5])}
+    <p class="muted small">For when life gets in the way. Each pause adds a day to the current target and pushes the rest back.</p>
+    <label class="check"><input type="checkbox" ${d.twists ? 'checked' : ''} onchange="D.twists=this.checked"><span><b>😈 Twists</b><br><span class="muted small">Now and then a target is secretly raised (cruel) or lowered (mercy). ${d.forKH ? "They're" : "You're"} told when it happens, but not the number. A twist never goes over the maximum.</span></span></label>
+    ${silentSetting(d)}
+    ${d.forKH ? `<label class="check"><input type="checkbox" ${d.hideRange ? 'checked' : ''} onchange="D.hideRange=this.checked"><span><b>🙈 Hide their limits from them</b><br><span class="muted small">They won't see the fewest/most numbers you set, so they have no idea how far they have to go.</span></span></label>` : ''}
+  </div>`;
+}
+function stReady(){
+  const d = D, cfg = cfgFromDraft(d), now = Date.now();
+  const nr = nextReset(now, cfg.resetHour), soon = nr - now < 4 * 3600e3;
+  if (!d.start) d.start = soon ? 'reset' : 'now';
+  const tNow = startTimes(cfg, 'now', now), u = unitOf(cfg) === 'game' ? 'target' : unitOf(cfg);
+  return `<div class="card"><h2>Ready?</h2><p class="muted small">Check it over. Once ${d.forKH ? "it's rolled" : 'you lock in'}, nothing can be changed.</p>
+    ${summaryRows(cfg, d.name, d.forKH)}</div>
+  ${d.forKH ? `<div class="card"><p class="small">The secret targets are rolled now. You'll be able to see them; ${esc(d.name)} won't. ${esc(d.name)} chooses when to start once they paste in the code.</p></div>` : `
+  <div class="card"><h2>When do you start?</h2>
+    <label class="radio ${d.start === 'now' ? 'on' : ''}"><input type="radio" name="sm" ${d.start === 'now' ? 'checked' : ''} onchange="D.start='now';render()"><span><b>Start now</b><br><span class="muted small">Your first ${u} ends ${fmtDate(tNow.firstBoundary)} (${fmtHours(tNow.firstBoundary - now)} from now).${soon && cfg.N === 1 ? ' ⚠️ That\'s not long!' : ''}</span></span></label>
+    <label class="radio ${d.start === 'reset' ? 'on' : ''}"><input type="radio" name="sm" ${d.start === 'reset' ? 'checked' : ''} onchange="D.start='reset';render()"><span><b>Start ${fmtDate(nr)}</b><br><span class="muted small">Get a full first ${u}. Nothing counts until then.</span></span></label>
+  </div>`}`;
+}
+function silentSetting(d){
+  const {R} = dims(d), w = R === 1 ? 'target' : {day:'day', week:'week', few:'target', one:'target'}[d.freq];
+  const they = d.forKH;
+  return `<label class="check"><input type="checkbox" ${d.silent ? 'checked' : ''} onchange="D.silent=this.checked"><span><b>🤫 ${R === 1 ? 'Make it silent' : `Include silent ${w}s`}</b><br><span class="muted small">${R === 1
+      ? `The game won't say when ${they ? "they've" : "you've"} hit the number. ${they ? 'They press' : 'You press'} Submit when ${they ? 'they think' : 'you think'} it's enough.`
+      : `Some ${w}s, picked at random (never the first, never more than half), go silent. The game won't say when ${they ? "they've" : "you've"} hit the number, so ${they ? 'they press' : 'you press'} Submit when ${they ? 'they think' : 'you think'} it's enough.`} Going over is fine; stopping short gets a forfeit.</span></span></label>`;
+}
+function summaryRows(cfg, name, forKH){
+  const u = unitOf(cfg);
+  const lenTxt = cfg.R === 1 ? `One big target over ${plural(cfg.N, 'day')}` : u === 'day' ? `${cfg.R} daily targets` : u === 'week' ? `${cfg.R} weekly targets` : `${cfg.R} targets of ${cfg.N} days each`;
+  return `<div class="kv"><span>Player</span><span>${esc(name)}</span></div>
+    <div class="kv"><span>Game</span><span>${lenTxt} (${plural(cfg.N * cfg.R, 'day')})</span></div>
+    <div class="kv"><span>Each secret target</span><span>${cfg.hideRange && !forKH ? '🙈 Hidden by your keyholder' : `Between ${cfg.rMin} and ${cfg.rMax} edges${cfg.hideRange ? ' (🙈 hidden from them)' : ''}`}</span></div>
+    ${cfg.overall ? `<div class="kv"><span>Whole game</span><span>${cfg.hideRange && !forKH ? '🙈 Hidden' : `Between ${cfg.oMin} and ${cfg.oMax} edges`}</span></div>` : ''}
+    <div class="kv"><span>Miss a target</span><span>1 random forfeit (from ${cfg.forfeits.length})</span></div>
+    <div class="kv"><span>Missed edges at the end</span><span>${esc(finalLabel(cfg))}</span></div>
+    <div class="kv"><span>New day starts</span><span>${hourLabel(cfg.resetHour)}</span></div>
+    <div class="kv"><span>Hints · Pauses</span><span>${cfg.hints} · ${cfg.pausesAllowed}</span></div>
+    <div class="kv"><span>Twists</span><span>${cfg.twists ? 'On 😈' : 'Off'}</span></div>
+    <div class="kv"><span>Silent ${silentWord(cfg)}s 🤫</span><span>${!silentOn(cfg) ? 'Off' : cfg.R === 1 ? 'On' : cfg.silent === 'all' ? 'Every ' + silentWord(cfg) : 'Up to half, at random'}</span></div>`;
+}
+function chosenForfeits(d){
+  return [...DEFAULT_FORFEITS.filter(f => d.sel[f.id] && (!f.kh || d.forKH)).map(f => f.text), ...d.custom.filter(c => c.on).map(c => c.text)];
+}
+function validateStep(st){
+  const d = D, int = v => Number.isInteger(v), {N, R} = dims(d);
+  if (st === 0){
+    if (!String(d.name).trim()) return d.forKH ? "Add the player's name." : 'Add a name for your share cards.';
+    if (d.freq === 'few' && (!int(d.fewN) || d.fewN < 2 || d.fewN > 14)) return 'Days per target must be between 2 and 14.';
+    const maxLen = {day:60, week:12, few:30, one:60}[d.freq];
+    if (!int(d.len) || d.len < 1 || d.len > maxLen) return `Pick a number between 1 and ${maxLen}.`;
+  }
+  if (st === 1){
+    if (!int(d.rMin) || d.rMin < 0) return 'The fewest must be 0 or more.';
+    if (!int(d.rMax) || d.rMax < 1) return 'The most must be at least 1.';
+    if (d.rMax < d.rMin) return 'The most must be the same as or bigger than the fewest.';
+    if (R === 1 && d.rMin === 0) return 'With one big target, the fewest must be at least 1.';
+    if (d.overall && R > 1){
+      if (!int(d.oMin) || d.oMin < 0 || !int(d.oMax) || d.oMax < 1) return 'Fill in both totals for the whole game.';
+      if (d.oMax < d.oMin) return 'The most in total must be the same as or bigger than the fewest in total.';
+      if (d.oMax < R * d.rMin) return `The most in total is too low. ${R} targets of at least ${d.rMin} already make ${R * d.rMin}.`;
+      if (d.oMin > R * d.rMax) return `The fewest in total is too high. ${R} targets of at most ${d.rMax} only make ${R * d.rMax}.`;
+    }
+  }
+  if (st === 2 && !chosenForfeits(d).length) return 'Tick at least one forfeit.';
+  if (st === 3){
+    if (d.finalType === 'spanks' && (!int(d.spankRate) || d.spankRate < 1)) return 'Spanks per missed edge must be at least 1.';
+    if (d.finalType === 'skins' && (!int(d.skinRate) || d.skinRate < 1)) return 'That number must be at least 1.';
+    if (d.finalType === 'custom' && !String(d.finalCustom).trim()) return 'Write your consequence.';
+  }
+  return '';
+}
+function upd(){
+  const d = D; const e = $('err'); if (e) e.textContent = '';
+  const el = $('sum'); if (!el) return;
+  const {N, R} = dims(d), ok = Number.isInteger(N) && Number.isInteger(R) && N > 0 && R > 0;
+  if (d.step === 0){
+    el.textContent = !ok ? '' : d.freq === 'day' ? `${plural(R, 'secret target')}, one each day for ${plural(R, 'day')}.`
+      : d.freq === 'week' ? `${plural(R, 'secret target')}, one each week. ${plural(N * R, 'day')} in total.`
+      : d.freq === 'few' ? `${plural(R, 'secret target')}, each lasting ${N} days. ${plural(N * R, 'day')} in total.`
+      : `One secret target to hit within ${plural(N, 'day')}.`;
+  }
+  if (d.step === 1){
+    const a = d.rMin, b = d.rMax;
+    el.textContent = Number.isInteger(a) && Number.isInteger(b) && b >= a ? `e.g. the game might pick ${rint(a, b)}… or ${rint(a, b)}… you'll never know until you hit it.` : '';
+    const oh = $('ohint');
+    if (oh && Number.isInteger(a) && Number.isInteger(b)) oh.textContent = `With ${plural(R, 'target')} of ${a}–${b}, the total can be anything from ${R * a} to ${R * b}. Your totals need to overlap that.`;
+  }
+}
+function cfgFromDraft(d){
+  const {N, R} = dims(d);
+  return {freq:d.freq, N, R, rMin:d.rMin, rMax:d.rMax, overall:!!(d.overall && R > 1), oMin:d.oMin, oMax:d.oMax, resetHour:d.resetHour,
+    forfeits:chosenForfeits(d), finalType:d.finalType, spankRate:d.spankRate, skinRate:d.skinRate,
+    finalCustom:String(d.finalCustom).trim(), hints:d.hints, twists:!!d.twists, silent:!!d.silent, pausesAllowed:d.pausesAllowed, hideRange:!!(d.forKH && d.hideRange)};
+}
+function submitSetup(){
+  for (let s = 0; s < STEPS.length - 1; s++){ const e = validateStep(s); if (e){ D.step = s; render(); $('err').textContent = e; return; } }
+  const d = D, cfg = cfgFromDraft(d), {targets, twists, silent} = roll(cfg), id = rid();
+  const draft = {}; DRAFT_KEYS.forEach(k => draft[k] = d[k]);
+  S.customForfeits = d.custom.map(c => ({...c}));
+  if (d.forKH){
+    const name = d.name.trim();
+    S.lastKhDraft = draft;
+    S.kh.unshift({id, name, cfg, targets, twists, silent, createdAt:Date.now(), progress:null});
+    lastCode = 'HE-SETUP-' + enc({t:'s', id, name, cfg:{...cfg, forfeits:packForfeits(cfg.forfeits)}, targets, twists, silent});
+    save(); khView = id; go('khcode'); return;
+  }
+  S.name = d.name.trim(); S.forfeitPrefs = {...d.sel}; S.lastDraft = draft;
+  archiveCurrent();
+  S.game = newGame({id, mode:'solo', name:S.name, cfg, targets, twists, silent, start:d.start || 'now'});
+  save(); go('play');
+}
+
+/* ---------------- play ---------------- */
+function sig(){
+  const g = S.game; if (!g) return '';
+  const now = Date.now(), i = g.processed;
+  return [i, g.finished, started(g), !!g.closed[i], !g.finished && started(g) && roundEnd(g, i) - now < WARN_BEFORE, canUndo(g)].join('|');
+}
+function vPlay(){
+  const g = S.game; process();
+  if (g.finished) return g.revealed ? vReveal() : vGameOver();
+  const now = Date.now();
+  if (!started(g)){
+    return `<div class="card big"><div class="burst">⏳</div><h2>Your game hasn't started yet</h2>
+      <p>It starts at <b>${fmtDate(g.startAt)}</b>.</p><p class="muted small">Starts in <b id="cd">${fmtLeft(g.startAt - now)}</b>. Edges before then don't count.</p></div>
+      <div class="card"><button class="btn" onclick="settingsModal()">⚙️ Game settings</button></div><button class="linkbtn" onclick="resetGame()">Reset game</button>`;
+  }
+  const c = g.cfg, i = g.processed, sec = secret(g), {targets, twists} = sec, t = targets[i], silent = !!sec.silent[i], met = g.done[i] >= t, hit = shownHit(g, i, sec), rest = t === 0 && !silent, closed = !!g.closed[i] && !met;
+  const end = roundEnd(g, i), left = end - now, tw = twists[i], s = streak(g, targets);
+  const pausesLeft = (c.pausesAllowed ?? 99) - g.pauses.length;
+  let h = `<div class="card big">
+    <div class="muted small">${esc(g.name)} · ${tLabel(c, i)}${g.mode === 'kh' ? ' · 🔑' : ''}${s > 1 ? ` · 🔥 ${s}` : ''}</div>
+    <div class="small" style="margin-top:4px">${c.R === 1 ? 'The game' : tShort(c, i)} ends in <b id="cd">${fmtLeft(left)}</b> <span class="muted">· ${fmtDate(end)}</span></div>
+    <div class="counter ${hit ? 'hit' : ''}"><div class="n">${g.done[i]}</div><div class="of">${rest ? 'rest ' + unitOf(c) + ' 🛌' : hit ? 'target hit ✅' : closed ? 'locked in 🌙' : `edges ${c.R === 1 ? 'so far' : c.N === 1 ? 'today' : 'this ' + unitOf(c)}<br>${silent ? '🤫 you decide' : 'target: ???'}`}</div></div>`;
+  if (c.N > 1 || c.R === 1) h += `<p class="muted small" style="margin-top:-6px">Today: ${todayCount(g)} · Game total: ${sum(g.done)}</p>`;
+  if (i > 0 && g.done[i] === 0 && !g.closed[i] && !hit && !silent) h += `<div class="banner info">☀️ <b>${tShort(c, i)} has started.</b> The game has picked a brand new secret number for it.</div>`;
+  if (tw && !rest) h += `<div class="banner twist">${tw.type === 'cruel' ? `😈 <b>Cruel twist:</b> this target was secretly raised by ${tw.amt}.` : `😇 <b>Mercy:</b> this target was secretly lowered by ${tw.amt}.`}</div>`;
+  if (rest) h += `<div class="banner ok">🛌 <b>Surprise rest ${unitOf(c)}!</b> The secret number is 0. No edges needed. ${i < c.R - 1 ? `${tShort(c, i + 1)} starts ${fmtDate(end)}.` : ''}</div>`;
+  else if (hit) h += silent ? `<div class="banner ok">🤫✅ <b>You made it!</b> You trusted your gut and it was enough. Did you go over? You'll find out at the end.</div>` : `<div class="banner ok">✅ <b>Target hit!</b> You're done ${when(c)}. ${tShort(c, i + 1)} starts ${fmtDate(end)} with a new secret number.</div>`;
+  else if (closed) h += `<div class="banner info">${silent ? '🤫' : '🌙'} <b>You ${silent ? 'submitted' : 'called it'} at ${plural(g.done[i], 'edge')}</b>, and it wasn't quite enough. ${c.R === 1 || i === c.R - 1 ? '' : `${tShort(c, i + 1)} starts ${fmtDate(end)} with a new secret number.`} How far off were you? You'll find out at the end of the game.</div>`;
+  else {
+    if (silent) h += `<div class="banner info">🤫 <b>${c.R === 1 ? 'This is silent' : `${tShort(c, i)} is a silent ${silentWord(c)}`}.</b> The game won't tell you when you hit the number. Press Submit when you think you've done enough. Going over is fine. If you don't submit, it's checked at ${fmtDate(end)}.</div>`;
+    if (c.R > 1 && i === c.R - 1) h += `<div class="banner twist">🏁 <b>Last ${unitOf(c)}!</b> When it ends, the game is over and everything is revealed.</div>`;
+    if (left < WARN_BEFORE) h += silent ? `<div class="banner warn">⏳ <b>${fmtHours(left)} left</b> on this silent ${silentWord(c)}.</div>` : `<div class="banner warn">⏳ <b>${fmtHours(left)} left</b> and you're not done. Miss it and you get a forfeit.</div>`;
+    h += `<button id="eb" class="btn gold edgebtn" onclick="logEdge()">I edged ✋</button>
+      <p class="muted small" style="margin:4px 0 8px">Tap once for every edge, straight after you do it.</p>
+      ${silent ? `<button class="btn moon" onclick="callIt()">🤫 Submit: I think I've done enough</button>` : `<button class="btn moon" onclick="callIt()">🌙 ${doneLabel(c)}</button>`}`;
+  }
+  if (canUndo(g)) h += `<button class="btn sm ghost" onclick="undo()">↩︎ Undo last edge</button>`;
+  if (!hit && !closed && g.hintsLeft > 0) h += `<button class="btn sm" onclick="hintModal()">💡 Hint (${g.hintsLeft} left)</button>`;
+  h += `<button class="btn sm" onclick="shareModal()">📣 Share check-in</button></div>`;
+
+  h += `<div class="card"><h2>Progress</h2>${c.R > 1 ? `<div class="rounds">${targets.map((tt, r) => {
+      let cl = '';
+      if (r < i) cl = g.done[r] >= tt ? 'ok' : 'miss';
+      else if (r === i) cl = 'cur' + (hit ? ' ok' : closed ? ' miss' : '');
+      return `<div class="rd ${cl}">${r < i ? (g.done[r] >= tt ? '✓' : '✗') : r + 1}</div>`;
+    }).join('')}</div>` : ''}
+    <div style="margin-top:10px">
+      <div class="kv"><span>Edges done in total</span><span>${sum(g.done)}</span></div>
+      ${g.forfeitLog.length ? `<div class="kv"><span>Forfeits to do</span><span>${g.forfeitLog.filter(f => !f.done).length}</span></div>` : ''}
+      ${c.R > 1 ? `<div class="kv"><span>${cap(unitOf(c))}s made</span><span>${i + (hit || closed ? 1 : 0) ? `${targets.filter((tt, r) => (r < i || (r === i && hit)) && g.done[r] >= tt).length} of ${i + (hit || closed ? 1 : 0)} so far` : 'None finished yet'}</span></div>` : ''}
+      ${c.R > 1 ? `<div class="kv"><span>Best streak</span><span>${bestStreak(g, targets)}</span></div>` : ''}
+      <div class="kv"><span>Game ends</span><span>${fmtDate(roundEnd(g, c.R - 1))}</span></div>
+    </div></div>`;
+
+  if (g.forfeitLog.length) h += `<div class="card"><h2>Forfeits</h2>${forfeitListHtml(g)}</div>`;
+
+  h += `<div class="card">
+    ${g.mode === 'kh' ? `<button class="btn" onclick="progressModal()">📤 Send progress to keyholder</button>` : ''}
+    <button class="btn" onclick="settingsModal()">⚙️ Game settings</button>
+    ${!hit && !closed && pausesLeft > 0 ? `<button class="btn" onclick="pauseGame()">⏸️ Pause: add a day (${pausesLeft} left)</button>` : ''}
+  </div>
+  <button class="linkbtn" onclick="resetGame()">Reset game</button>`;
+  return h;
+}
+function bestStreak(g, targets){
+  let best = 0, cur = 0;
+  for (let r = 0; r < g.cfg.R; r++){
+    if (r > g.processed) break;
+    const ok = r < g.processed ? g.done[r] >= targets[r] : shownHit(g, r);
+    if (r === g.processed && !ok) break;
+    if (ok){ cur++; best = Math.max(best, cur); } else cur = 0;
+  }
+  return best;
+}
+function forfeitListHtml(g, noHint){
+  return g.forfeitLog.map((f, k) => `<label class="check ${f.done ? 'done' : ''}"><input type="checkbox" ${f.done ? 'checked' : ''} onchange="toggleF(${k})"><span class="t"><span class="muted small">${f.round === 'abandon' ? 'Gave up' : tShort(g.cfg, f.round)}</span><br>${esc(f.text)}${f.text === KH_PICK ? ' <span class="muted small">(send them your progress code)</span>' : ''}</span></label>`).join('')
+    + (noHint ? '' : `<p class="muted small">Tick a forfeit off once you've done it.</p>`);
+}
+function toggleF(k){ const g = S.game; g.forfeitLog[k].done = !g.forfeitLog[k].done; save(); render(); }
+function logEdge(){
+  const g = S.game, now = Date.now();
+  if (now - lastTap < DOUBLE_TAP_GUARD) return;
+  lastTap = now;
+  process();
+  if (g.finished || !started(g)){ render(); return; }
+  const i = g.processed, sec = secret(g), {targets} = sec, silent = !!sec.silent[i];
+  if ((g.done[i] >= targets[i] && !silent) || g.closed[i]){ render(); return; }
+  g.done[i]++; g.log.push({t:now, r:i});
+  if (!silent && g.done[i] >= targets[i]){
+    g.hitAt[i] = now;
+    const last = i === g.cfg.R - 1;
+    if (last){ g.processed = g.cfg.R; finishGame(g); }
+    save(); render();
+    modal(`<div class="burst">🎉</div><h2 style="text-align:center">${last ? 'Final target hit!' : 'Target hit!'}</h2>
+      <p style="text-align:center">${last ? "That was your final target, so the game is over. Next: the reveal." : `You're done ${when(g.cfg)}. Stop here! ${tShort(g.cfg, i + 1)} starts ${fmtDate(roundEnd(g, i))} with a new secret number.`}</p>
+      <div class="share" id="hc">${esc(hitCard(g, i))}</div>
+      <button class="btn sm" onclick="copyEl('hc')">Copy share card</button>
+      <button class="btn gold" onclick="closeModal();render()">${last ? 'Continue' : 'Nice'}</button>
+      ${last ? '' : '<p class="muted small" style="text-align:center">Tapped by mistake? Close this and use Undo.</p>'}`);
+    return;
+  }
+  save(); render(); toast(`Edge ${g.done[i]} logged`);
+}
+function undo(){
+  const g = S.game; if (!canUndo(g)) return;
+  const e = g.log.pop(); g.done[e.r] = Math.max(0, g.done[e.r] - 1); g.hitAt[e.r] = null;
+  save(); render(); toast('Last edge undone');
+}
+function hintModal(){
+  const g = S.game;
+  modal(`<h2>💡 Use a hint</h2><p class="muted small">You have ${g.hintsLeft} left for the whole game. Pick one yes/no question:</p>
+    <button class="btn" onclick="useHint(0)">Am I past halfway on this target?</button>
+    <button class="btn" onclick="useHint(1)">Are there 3 or fewer edges left on this target?</button>
+    ${g.cfg.R > 1 ? `<button class="btn" onclick="useHint(2)">Have I done at least half of the whole game?</button>` : ''}
+    <button class="btn ghost" onclick="closeModal()">Never mind</button>`);
+}
+function useHint(q){
+  const g = S.game; if (g.hintsLeft < 1) return;
+  const i = g.processed, {targets} = secret(g), d = g.done[i], t = targets[i];
+  const qs = ['Past halfway on this target?', '3 or fewer edges left?', 'At least half of the whole game done?'];
+  const ans = [d * 2 > t, t - d <= 3, sum(g.done) * 2 >= sum(targets)][q];
+  g.hintsLeft--; g.hintLog.push({round:i, q, ans, at:Date.now()}); save(); render();
+  modal(`<div class="burst">${ans ? '👍' : '👎'}</div><h2 style="text-align:center">${ans ? 'Yes' : 'No'}</h2>
+    <p class="muted" style="text-align:center">${qs[q]}</p><button class="btn gold" onclick="closeModal()">OK</button>`);
+}
+function shareModal(){
+  const g = S.game;
+  modal(`<h2>📣 Check-in card</h2><p class="muted small">Post your progress without giving anything away.</p>
+    <div class="share" id="pcard">${esc(progressCard(g))}</div>
+    <button class="btn gold" onclick="copyEl('pcard')">Copy</button><button class="btn ghost" onclick="closeModal()">Close</button>`);
+}
+function nextPopup(){
+  const g = S.game; if (!g || screen !== 'play' || $('modal').innerHTML) return;
+  if (g.notices.length && g.notices[0].type === 'silentok'){
+    const n = g.notices[0];
+    modal(`<div class="burst">🤫✅</div><h2 style="text-align:center">${tShort(g.cfg, n.round)}: you made it!</h2>
+      <p style="text-align:center">${n.early ? `You submitted at ${plural(g.done[n.round], 'edge')}, and that was enough.` : `You didn't press Submit, but your ${plural(g.done[n.round], 'edge')} were enough.`} No forfeit. Did you go over? You'll find out at the end of the game.</p>
+      <div class="share" id="sc">${esc(silentCard(g, n.round, n.early))}</div>
+      <button class="btn sm" onclick="copyEl('sc')">Copy share card</button>
+      <button class="btn gold" onclick="ackNotice()">${g.notices.length > 1 ? 'Next' : 'Nice'}</button>`);
+    return;
+  }
+  if (g.notices.length){
+    const n = g.notices[0], ab = n.type === 'abandon', sil = !!secret(g).silent[n.round];
+    const sc = ab ? card([`🗝️ HIDDEN EDGES`, `${g.name} gave up 🏳️`, `Edges done: ${sum(g.done)}`, `Forfeit: ${n.text}`]) : shortCard(g, n.round, n.text, n.early);
+    modal(`<div class="burst">${ab ? '🏳️' : '❌'}</div><h2 style="text-align:center">${ab ? 'You gave up' : n.early ? `${tShort(g.cfg, n.round)}: not enough` : `${tShort(g.cfg, n.round)}: time's up`}</h2>
+      <p>${ab ? 'Every edge left in the game counts as missed, and giving up earns you a forfeit.' : n.early ? `You ${sil ? 'submitted' : 'called it'} at ${plural(g.done[n.round], 'edge')}, and it wasn't enough. By how much? Only the game knows… for now. You'll find out at the end.` : `Time ran out and you fell short. By how much? Only the game knows… for now. You'll find out at the end.`}</p>
+      <h3>Your forfeit</h3><div class="forfeit">${esc(n.text)}</div>
+      ${n.text === KH_PICK ? '<p class="muted small">Send your keyholder your progress code so they can choose.</p>' : ''}
+      ${ab ? '' : `<p class="muted small">Do the forfeit when you can and tick it off in your Forfeits list. The edges you were short by are also added to your end-of-game total.${n.round < g.cfg.R - 1 ? ` ${tShort(g.cfg, n.round + 1)} has a brand new secret number.` : ''}</p>`}
+      <div class="share" id="sc">${esc(sc)}</div>
+      <button class="btn sm" onclick="copyEl('sc')">Copy share card</button>
+      <button class="btn gold" onclick="ackNotice()">${g.notices.length > 1 ? 'Next' : 'Got it'}</button>`);
+    return;
+  }
+  if (!g.finished && started(g)){
+    const i = g.processed, sec = secret(g), {targets, twists} = sec, tw = twists[i];
+    if (sec.silent[i] && !g.closed[i] && !g.seenSilent.includes(i) && (g.cfg.silent !== 'all' || i === 0)){
+      const w = silentWord(g.cfg);
+      modal(`<div class="burst">🤫</div><h2 style="text-align:center">${g.cfg.silent === 'all' ? `Every ${w} is silent` : `Silent ${w}!`}</h2>
+        <p>The game won't tell you when you've hit ${g.cfg.silent === 'all' ? 'the' : (when(g.cfg) === 'today' ? "today's" : 'this ' + w + "'s")} secret number. Edge as much as you like, then press <b>Submit</b> when you think you've done enough.</p>
+        <p class="muted small">Going over is fine. Stopping short gets a forfeit. If you don't submit, it's checked automatically when the ${w} ends.</p>
+        <button class="btn gold" onclick="ackSilent(${i})">Got it</button>`);
+      return;
+    }
+    if (tw && targets[i] > 0 && !g.seenTwist.includes(i)){
+      modal(`<div class="burst">${tw.type === 'cruel' ? '😈' : '😇'}</div>
+        <h2 style="text-align:center">${tw.type === 'cruel' ? 'Cruel twist!' : 'Mercy!'}</h2>
+        <p style="text-align:center">This ${unitOf(g.cfg) === 'game' ? 'target' : unitOf(g.cfg)}'s secret number has been ${tw.type === 'cruel' ? 'raised by ' + tw.amt : 'lowered by ' + tw.amt}. You still don't know what it is.</p>
+        <button class="btn gold" onclick="ackTwist(${i})">${tw.type === 'cruel' ? 'Ugh. Fine.' : 'Thank you!'}</button>`);
+    }
+  }
+}
+function ackNotice(){ S.game.notices.shift(); save(); closeModal(); render(); }
+function ackTwist(i){ S.game.seenTwist.push(i); save(); closeModal(); render(); }
+function ackSilent(i){ S.game.seenSilent.push(i); save(); closeModal(); render(); }
+function pauseGame(){
+  const g = S.game, left = (g.cfg.pausesAllowed ?? 99) - g.pauses.length;
+  if (left < 1) return;
+  ask('⏸️ Pause?', `This adds a day to this ${unitOf(g.cfg) === 'game' ? 'game' : unitOf(g.cfg)}: it will end ${fmtDate(addDays(roundEnd(g, g.processed), 1))} instead of ${fmtDate(roundEnd(g, g.processed))}, and everything after moves back a day. You'll have ${left - 1} pause${left - 1 === 1 ? '' : 's'} left.${g.mode === 'kh' ? ' Your keyholder will see this.' : ''}`,
+    'Use a pause', () => { g.pauses.push(g.processed); save(); render(); toast('Paused: a day added'); });
+}
+function doneLabel(c){ return c.R === 1 ? "I've done all I can" : c.N === 1 ? "I've done all I can today" : c.N === 7 ? "I've done all I can this week" : "I've done all I can for this target"; }
+function callIt(){
+  const g = S.game, i = g.processed, c = g.cfg, u = c.R === 1 ? 'game' : unitOf(c);
+  if (secret(g).silent[i]){
+    ask('🤫 Submit?', `You'll lock in ${u === 'game' ? 'the game' : 'this ' + u} at <b>${plural(g.done[i], 'edge')}</b> and can't log any more for it. If that's enough, you made it (going over is fine). If not, you get your forfeit straight away.`
+      + (g.hintsLeft > 0 ? `<br><br><span class="muted small">💡 You still have ${plural(g.hintsLeft, 'hint')}. You could use one first.</span>` : ''),
+      'Submit', () => settleEarly());
+    return;
+  }
+  ask('🌙 ' + doneLabel(c) + '?',
+    `You'll lock in ${u === 'game' ? 'the game' : 'this ' + u} at <b>${plural(g.done[i], 'edge')}</b> and can't log any more for it. If that isn't enough, you'll get your forfeit straight away instead of waiting until ${fmtDate(roundEnd(g, i))}.`
+    + (g.hintsLeft > 0 ? `<br><br><span class="muted small">💡 You still have ${plural(g.hintsLeft, 'hint')}. You could use one first.</span>` : ''),
+    'Lock it in', () => settleEarly());
+}
+function settleEarly(){
+  const g = S.game, i = g.processed, sec = secret(g), met = g.done[i] >= sec.targets[i];
+  if (g.closed[i] || (met && !sec.silent[i])){ render(); return; }
+  g.closed[i] = true;
+  if (met){ g.hitAt[i] = Date.now(); g.notices.push({type:'silentok', round:i, early:true}); }
+  else {
+    const f = pick(g.cfg.forfeits);
+    g.forfeitLog.push({round:i, text:f, done:false});
+    g.notices.push({type:'short', round:i, text:f, early:true});
+  }
+  if (i === g.cfg.R - 1){ g.processed = g.cfg.R; finishGame(g); }
+  save(); render(); window.scrollTo(0, 0);
+}
+function resetGame(){
+  const g = S.game;
+  ask('Reset game?', `This wipes the current game completely. Nothing is revealed, no forfeits are given, and it won't appear in your past games.${g && g.mode === 'kh' ? " You'll need a new code from your keyholder to play again." : ''}`,
+    'Reset game', () => { S.game = null; save(); go('home'); }, true);
+}
+function settingsModal(){
+  const g = S.game;
+  modal(`<h2>⚙️ Game settings</h2><p class="muted small">${g.mode === 'kh' ? 'Set by your keyholder. ' : ''}Locked until the game ends.</p>${summaryRows(g.cfg, g.name, false)}
+    <div class="kv"><span>Started</span><span>${fmtDate(g.startAt)}</span></div>
+    ${g.pauses.length ? `<div class="kv"><span>Pauses used</span><span>${g.pauses.length}</span></div>` : ''}
+    <h3>Forfeit list</h3>${g.cfg.forfeits.map(f => `<div class="listitem small">${esc(f)}</div>`).join('')}
+    <button class="btn gold" onclick="closeModal()">Close</button>`);
+}
+function progressCode(g){
+  return 'HE-PROG-' + enc({t:'p', id:g.id, sa:g.startAt, fb:g.firstBoundary, pz:g.pauses, d:g.done, pr:g.processed,
+    fl:g.forfeitLog.map(f => [f.round === 'abandon' ? -1 : f.round, g.cfg.forfeits.indexOf(f.text), f.done ? 1 : 0]),
+    h:g.hintLog.length, cl:g.closed.map(x => x ? 1 : 0), fin:g.finished ? 1 : 0, ab:g.abandoned ? 1 : 0, op:g.owedPaid, at:Date.now()});
+}
+function progressModal(){
+  const g = S.game;
+  modal(`<h2>📤 Progress code</h2><p class="muted small">Send this to your keyholder. They paste it into the Keyholder screen to see how you're doing. Send one as often as you like.</p>
+    <textarea id="pcode" readonly>${esc(progressCode(g))}</textarea>
+    <button class="btn gold" onclick="copyEl('pcode')">Copy code</button><button class="btn ghost" onclick="closeModal()">Close</button>`);
+}
+
+/* ---------------- game over & reveal ---------------- */
+let justRevealed = false;
+function vGameOver(){
+  const g = S.game, c = g.cfg, {targets} = secret(g), last = c.R - 1;
+  const why = g.abandoned ? 'You gave up the game.'
+    : c.R === 1 ? (g.done[0] >= targets[0] ? 'You hit your big target.' : 'Your big target has ended.')
+    : g.hitAt[last] ? `You hit your final target on ${tShort(c, last)}.`
+    : g.closed[last] ? `You ${secret(g).silent[last] ? 'submitted' : 'called it'} on ${tShort(c, last)}, your last ${unitOf(c)}.`
+    : `${tShort(c, last)} was your last ${unitOf(c)}, and time's up.`;
+  return `<div class="card big"><div class="burst">🏁</div><h2>Game over!</h2>
+    <p>${why}</p>
+    <p>Everything the game kept secret is about to be revealed:</p>
+    <div style="text-align:left;max-width:320px;margin:0 auto 6px">
+      <div class="owe"><div class="num">1</div><div class="body">The secret number for every ${c.R === 1 ? 'target' : unitOf(c)}</div></div>
+      <div class="owe"><div class="num">2</div><div class="body">How many edges you missed in total</div></div>
+      <div class="owe"><div class="num">3</div><div class="body">What you owe for them</div></div>
+    </div>
+    <button class="btn gold edgebtn" onclick="doReveal()">🔓 Reveal everything</button></div>`;
+}
+function doReveal(){ S.game.revealed = true; justRevealed = true; save(); render(); window.scrollTo(0, 0); setTimeout(() => { justRevealed = false; }, 100); }
+function resultText(r){
+  if (r.t === 0) return '🛌 Rest';
+  if (r.m > 0) return `❌ ${r.m} short`;
+  if (r.d > r.t) return `✅ +${r.d - r.t} over`;
+  return r.sil ? '✅ Spot on!' : '✅ Made it';
+}
+function vReveal(){
+  const g = S.game, sec = secret(g), {targets, twists} = sec, c = g.cfg, anim = justRevealed;
+  const rows = targets.map((t, i) => ({t, d:g.done[i], m:Math.max(0, t - g.done[i]), tw:twists[i], sil:!!sec.silent[i], early:!!g.closed[i] && !sec.silent[i], i}));
+  const T = sum(targets), L = sum(g.done), M = sum(rows.map(r => r.m)), H = rows.filter(r => r.m === 0).length;
+  const closest = rows.filter(r => r.m > 0).sort((a, b) => a.m - b.m)[0];
+  const owed = Math.max(0, M - g.owedPaid), u = c.R === 1 ? 'target' : unitOf(c);
+  const fDone = g.forfeitLog.filter(f => f.done).length, fAll = g.forfeitLog.length;
+  const delay = k => anim ? ` pop" style="animation-delay:${(k * 0.35).toFixed(2)}s` : '';
+  const used = new Set(); rows.forEach(r => { if (r.tw) used.add(r.tw.type); if (r.sil) used.add('sil'); if (r.early) used.add('early'); });
+  const legend = [['cruel','😈 cruel twist'],['mercy','😇 mercy twist'],['sil','🤫 silent'],['early','🌙 called it early']].filter(([k]) => used.has(k)).map(([, l]) => l).join(' · ');
+  const share = card([`🗝️ HIDDEN EDGES · THE REVEAL`, `${g.name} · ${c.R === 1 ? 'One big target' : plural(c.R, u)}${g.abandoned ? ' · 🏳️ gave up' : ''}`,
+    `Secret total: ${T} · I did: ${L}`, `Edges missed: ${M}`, c.R > 1 ? `${cap(u)}s made: ${H}/${c.R} · Best streak: ${bestStreak(g, targets)}` : '',
+    `Consequence: ${finalShort(c, M)}`]);
+
+  let h = `<div class="card big"><div class="burst">${g.abandoned ? '🏳️' : M ? '🔓' : '🏆'}</div><h2>The reveal</h2>
+    <p class="muted small">Here's what the game was hiding${c.R > 1 ? `, ${u} by ${u}` : ''}.</p>
+    <table><tr><th></th><th>Secret</th><th>You did</th><th>Result</th></tr>
+    ${rows.map((r, k) => `<tr class="${delay(k)}"><td>${tShort(c, r.i)}${r.tw ? (r.tw.type === 'cruel' ? ' 😈' : ' 😇') : ''}${r.sil ? ' 🤫' : r.early ? ' 🌙' : ''}</td><td><b>${r.t}</b></td><td>${r.d}</td><td class="small">${resultText(r)}</td></tr>`).join('')}
+    ${c.R > 1 ? `<tr class="tot${delay(rows.length)}"><td>Total</td><td>${T}</td><td>${L}</td><td class="small">${M ? M + ' short' : '✅'}</td></tr>` : ''}</table>
+    ${legend ? `<div class="legend">${legend}</div>` : ''}
+  </div>
+
+  <div class="card${delay(rows.length + 1)}"><h2>Your results</h2>
+    ${c.R > 1 ? `<div class="kv"><span>${cap(u)}s made</span><span>${H} of ${c.R}${H === c.R ? ' 🏆' : ''}</span></div>
+    <div class="kv"><span>Best streak</span><span>${bestStreak(g, targets)} 🔥</span></div>` : ''}
+    ${closest && c.R > 1 ? `<div class="kv"><span>Closest call</span><span>${tShort(c, closest.i)}: ${closest.m} short 😬</span></div>` : ''}
+    <div class="kv"><span>Edges you did</span><span>${L}</span></div>
+    <div class="kv"><span>Edges missed</span><span><b>${M}</b></span></div>
+    <p class="muted small" style="margin-top:8px">Edges missed = how many you were short by, added up across every ${u} you didn't make.${rows.some(r => r.d > r.t) ? ' Going over on a silent ' + u + " doesn't cancel out a miss somewhere else." : ''}</p>
+  </div>
+
+  <div class="card${delay(rows.length + 2)}"><h2>🧾 What happens now</h2>
+    <div class="owe"><div class="num">1</div><div class="body"><b>${M ? `Your ${plural(M, 'missed edge')}` : 'Missed edges'}</b>
+      <div class="forfeit" style="margin-top:6px">${esc(finalText(c, M))}</div>
+      ${c.finalType === 'finish' && M > 0 ? (owed > 0
+        ? `<p class="small">Log each one below as you do it.</p><div class="counter" style="width:140px;height:140px"><div class="n" style="font-size:44px">${owed}</div><div class="of">still owed</div></div>
+           <button class="btn gold" onclick="payOwed()">I did an owed edge ✋</button>`
+        : `<div class="banner ok">🎉 All owed edges done.</div>`) : ''}
+    </div></div>
+    <div class="owe"><div class="num">2</div><div class="body"><b>Forfeits</b>
+      ${fAll ? `<p class="small" style="margin:4px 0">${fDone === fAll ? '✅ All done.' : `${fAll - fDone} of ${fAll} still to do. Tick each one off once it's done.`}</p>${forfeitListHtml(g, true)}`
+        : `<p class="small" style="margin:4px 0">None! You never missed a ${u}. 🏆</p>`}
+    </div></div>
+    ${g.mode === 'kh' ? `<div class="owe"><div class="num">3</div><div class="body"><b>Tell your keyholder</b><p class="small" style="margin:4px 0">Send them your final progress code so they can see the results.</p>
+      <button class="btn" onclick="progressModal()">📤 Final progress code</button></div></div>` : ''}
+  </div>
+
+  <div class="card${delay(rows.length + 3)}"><h2>Share</h2><div class="share" id="rc">${esc(share)}</div><button class="btn sm" onclick="copyEl('rc')">Copy share card</button>
+    <button class="btn" onclick="newAfterReveal()">Start a new game</button></div>`;
+  return h;
+}
+function payOwed(){
+  const g = S.game, now = Date.now();
+  if (now - lastTap < DOUBLE_TAP_GUARD) return;
+  lastTap = now;
+  const M = missedTotal(g, secret(g).targets);
+  if (g.owedPaid >= M) return;
+  g.owedPaid++; save(); render();
+  toast(g.owedPaid >= M ? 'All paid off!' : `${M - g.owedPaid} still owed`);
+}
+function archiveCurrent(){
+  const g = S.game; if (!g) return;
+  const {targets} = secret(g);
+  S.archive.push({name:g.name, endedAt:g.finishedAt || Date.now(), R:g.cfg.R, total:sum(targets), logged:sum(g.done),
+    missed:missedTotal(g, targets), hit:targets.filter((t, i) => g.done[i] >= t).length, abandoned:!!(g.abandoned || !g.finished)});
+  if (S.archive.length > 30) S.archive = S.archive.slice(-30);
+  S.game = null;
+}
+function newAfterReveal(){
+  const g = S.game, M = missedTotal(g, secret(g).targets);
+  const doIt = () => { archiveCurrent(); save(); go('home'); };
+  if (g.cfg.finalType === 'finish' && g.owedPaid < M) ask('Start a new game?', `You still owe ${plural(M - g.owedPaid, 'edge')}. Starting a new game clears this screen, so keep track of them yourself.`, 'Start a new game', doIt);
+  else doIt();
+}
+
+/* ---------------- player: import keyholder code ---------------- */
+function vImport(){
+  return `<div class="card"><h2>Code from your keyholder</h2><p class="muted small">Paste the code your keyholder sent you. You'll see the game before it starts.</p>
+    <textarea id="icode" placeholder="HE-SETUP-…"></textarea><div id="err" class="err"></div>
+    <button class="btn gold" onclick="readSetupCode()">Next</button><button class="btn ghost" onclick="go('home')">Back</button></div>`;
+}
+function readSetupCode(){
+  const raw = ($('icode').value || '').replace(/\s+/g, '');
+  const o = raw.startsWith('HE-SETUP-') ? dec(raw.slice(9)) : null;
+  if (!o || o.t !== 's' || !o.cfg || !Array.isArray(o.targets)){ $('err').textContent = "That doesn't look like a keyholder code. Check you copied all of it."; return; }
+  if (S.game && S.game.id === o.id){ $('err').textContent = "You're already playing this game."; return; }
+  const cfg = {...o.cfg, forfeits:unpackForfeits(o.cfg.forfeits)};
+  if (cfg.pausesAllowed === undefined) cfg.pausesAllowed = 1;
+  const nr = nextReset(Date.now(), cfg.resetHour);
+  pendingImport = {o, cfg, start: nr - Date.now() < 4 * 3600e3 ? 'reset' : 'now'};
+  go('importReady');
+}
+function vImportReady(){
+  const p = pendingImport; if (!p) return vImport();
+  const cfg = p.cfg, now = Date.now(), nr = nextReset(now, cfg.resetHour), tNow = startTimes(cfg, 'now', now), u = unitOf(cfg) === 'game' ? 'target' : unitOf(cfg);
+  const running = S.game && !S.game.finished;
+  return `<div class="card"><h2>🔑 Your keyholder's game</h2>${summaryRows(cfg, p.o.name, false)}
+    <h3>Forfeits</h3>${cfg.forfeits.map(f => `<div class="listitem small">${esc(f)}</div>`).join('')}</div>
+  <div class="card"><h2>When do you start?</h2>
+    <label class="radio ${p.start === 'now' ? 'on' : ''}"><input type="radio" name="sm" ${p.start === 'now' ? 'checked' : ''} onchange="pendingImport.start='now';render()"><span><b>Start now</b><br><span class="muted small">Your first ${u} ends ${fmtDate(tNow.firstBoundary)} (${fmtHours(tNow.firstBoundary - now)} from now).</span></span></label>
+    <label class="radio ${p.start === 'reset' ? 'on' : ''}"><input type="radio" name="sm" ${p.start === 'reset' ? 'checked' : ''} onchange="pendingImport.start='reset';render()"><span><b>Start ${fmtDate(nr)}</b><br><span class="muted small">Get a full first ${u}.</span></span></label>
+    ${running ? `<div class="banner warn">You already have a game running. Starting this one ends it as given up.</div>` : ''}
+    <button class="btn gold" onclick="startFromCode()">🔒 Accept & start</button><button class="btn ghost" onclick="go('import')">Back</button></div>`;
+}
+function startFromCode(){
+  const p = pendingImport; if (!p) return;
+  if (S.game && !S.game.finished){ S.game.abandoned = true; }
+  archiveCurrent();
+  S.game = newGame({id:p.o.id, mode:'kh', name:p.o.name || 'Player', cfg:p.cfg, targets:p.o.targets, twists:p.o.twists || Array(p.cfg.R).fill(null), silent:p.o.silent || [], start:p.start});
+  pendingImport = null; save(); go('play');
+}
+
+/* ---------------- keyholder ---------------- */
+function vKH(){
+  return `<div class="card"><h2>🔑 Keyholder</h2><p class="muted small">Set up a game for someone else. You choose their limits, forfeits and final consequence, and you can see their secret targets. They get a code to paste in, and they can't see the targets.</p>
+    <button class="btn gold" onclick="startSetup(true)">Set up a new game</button></div>
+  <div class="card"><h2>Check a player's progress</h2><p class="muted small">Paste the progress code your player sent you.</p>
+    <textarea id="pc" placeholder="HE-PROG-…"></textarea><div id="err" class="err"></div>
+    <button class="btn" onclick="readProg()">Check progress</button></div>
+  ${S.kh.length ? `<div class="card"><h2>Your players</h2>${S.kh.map(k => `<div class="listitem"><b>${esc(k.name)}</b> <span class="muted small">· set up ${new Date(k.createdAt).toLocaleDateString('en-GB')}</span>
+      <div class="muted small">${k.cfg.R === 1 ? 'One big target' : plural(k.cfg.R, unitOf(k.cfg))} · ${k.progress ? (k.progress.fin ? 'finished' : 'last update ' + fmtDate(k.progress.at)) : 'no progress code yet'}</div>
+      <button class="btn sm" onclick="khView='${k.id}';go('khview')">View</button><button class="btn sm ghost" onclick="reshowCode('${k.id}')">Show code again</button></div>`).join('')}</div>` : ''}
+  <button class="btn ghost" onclick="go('home')">Back</button>`;
+}
+function reshowCode(id){
+  const k = S.kh.find(x => x.id === id); if (!k) return;
+  lastCode = 'HE-SETUP-' + enc({t:'s', id:k.id, name:k.name, cfg:{...k.cfg, forfeits:packForfeits(k.cfg.forfeits)}, targets:k.targets, twists:k.twists, silent:k.silent || []});
+  khView = id; go('khcode');
+}
+function vKHCode(){
+  const k = S.kh.find(x => x.id === khView);
+  return `<div class="card"><h2>Code for ${esc(k ? k.name : 'your player')}</h2>
+    <p class="muted small">Send them this code. They open Hidden Edges, tap <b>I have a code from my keyholder</b> and paste it in. They choose when to start.</p>
+    <textarea id="scode" readonly>${esc(lastCode)}</textarea>
+    <button class="btn gold" onclick="copyEl('scode')">Copy code</button>
+    <button class="btn" onclick="go('khview')">See their secret targets</button>
+    <button class="btn ghost" onclick="go('kh')">Done</button></div>`;
+}
+function readProg(){
+  const raw = ($('pc').value || '').replace(/\s+/g, '');
+  const p = raw.startsWith('HE-PROG-') ? dec(raw.slice(8)) : null;
+  if (!p || p.t !== 'p'){ $('err').textContent = "That doesn't look like a progress code. Check you copied all of it."; return; }
+  const k = S.kh.find(x => x.id === p.id);
+  if (!k){ $('err').textContent = "That game was set up on a different device, so its secret targets aren't here."; return; }
+  if (k.progress && k.progress.at > p.at){ $('err').textContent = 'You already have a newer update than this one.'; return; }
+  k.progress = p; save(); khView = k.id; go('khview');
+}
+function vKHView(){
+  const k = S.kh.find(x => x.id === khView); if (!k) return vKH();
+  const p = k.progress, c = k.cfg, now = Date.now();
+  const fake = p ? {firstBoundary:p.fb, pauses:p.pz || [], cfg:c} : null;
+  const notStarted = p && now < p.sa;
+  const rows = k.targets.map((t, i) => {
+    const tw = k.twists && k.twists[i];
+    let logged = '—', status = '—';
+    if (p && !notStarted){
+      const d = p.d[i] || 0; logged = d;
+      if (t === 0 && (i <= p.pr || p.fin)) status = '🛌 rest';
+      else if (d >= t) status = '✅ hit';
+      else if (i < p.pr || p.fin || (p.cl && p.cl[i])) status = `❌ missed ${t - d}${p.cl && p.cl[i] ? ' (called it)' : ''}`;
+      else if (i === p.pr) status = `⏳ until ${fmtDate(roundEnd(fake, i))}`;
+    }
+    return `<tr><td>${tShort(c, i)}${tw ? (tw.type === 'cruel' ? ' 😈' : ' 😇') : ''}${k.silent && k.silent[i] ? ' 🤫' : ''}</td><td>${t}</td><td>${logged}</td><td class="small">${status}</td></tr>`;
+  }).join('');
+  let h = `<div class="card"><h2>🔑 ${esc(k.name)}</h2>${summaryRows(c, k.name, true)}
+    ${p ? `<div class="kv"><span>Last update</span><span>${fmtDate(p.at)}</span></div>
+      <div class="kv"><span>Started</span><span>${fmtDate(p.sa)}</span></div>
+      <div class="kv"><span>Pauses used</span><span>${(p.pz || []).length}</span></div>
+      <div class="kv"><span>Hints used</span><span>${p.h} of ${c.hints}</span></div>
+      ${p.ab ? `<div class="kv"><span>Status</span><span>🏳️ Gave up</span></div>` : ''}` : `<p class="muted small" style="margin-top:10px">No progress code yet. Ask ${esc(k.name)} to send one.</p>`}
+  </div>
+  <div class="card"><h2>Secret targets</h2><table><tr><th></th><th>Secret</th><th>Done</th><th>Status</th></tr>${rows}
+    <tr class="tot"><td>Total</td><td>${sum(k.targets)}</td><td>${p ? sum(p.d) : '—'}</td><td></td></tr></table></div>`;
+  if (p && p.fl.length){
+    h += `<div class="card"><h2>Forfeits drawn</h2>${p.fl.map(([r, fi, dn]) => {
+      const text = c.forfeits[fi] !== undefined ? c.forfeits[fi] : '(unknown forfeit)';
+      const mine = text === KH_PICK;
+      return `<div class="listitem"><span class="muted small">${r < 0 ? 'Gave up' : tShort(c, r)} · ${dn ? 'done ✓' : 'not done yet'}</span><br>${esc(text)}${mine ? ' <b style="color:var(--gold2)">(you pick this one!)</b>' : ''}</div>`;
+    }).join('')}</div>`;
+  }
+  if (p && p.fin){
+    const M = sum(k.targets.map((t, i) => Math.max(0, t - (p.d[i] || 0))));
+    h += `<div class="card"><h2>Final consequence</h2><div class="forfeit">${esc(finalText(c, M, 'they'))}</div>
+      ${c.finalType === 'finish' && M ? `<div class="kv"><span>Owed edges paid off</span><span>${p.op || 0} of ${M}</span></div>` : ''}</div>`;
+  }
+  h += `<button class="btn" onclick="go('kh')">Back</button><button class="btn red" onclick="delKH('${k.id}')">Delete this game</button>`;
+  return h;
+}
+function delKH(id){ ask('Delete this game?', "It comes off your keyholder list and you lose its secret targets. The player's game carries on.", 'Delete', () => { S.kh = S.kh.filter(k => k.id !== id); save(); go('kh'); }, true); }
+
+/* ---------------- clock ---------------- */
+setInterval(() => {
+  if (screen !== 'play' || !S.game) return;
+  if (process()){ render(); return; }
+  const g = S.game; if (g.finished) return;
+  const s = sig(); if (s !== lastSig){ render(); return; }
+  const cd = $('cd'); if (cd) cd.textContent = fmtLeft((started(g) ? roundEnd(g, g.processed) : g.startAt) - Date.now());
+}, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && screen === 'play'){ process(); render(); } });
+
+render();
+</script>
+</body>
+</html>
